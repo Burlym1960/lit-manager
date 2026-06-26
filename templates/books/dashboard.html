@@ -1,0 +1,115 @@
+{% extends 'books/base.html' %}
+{% block title %}Dashboard — Lit Manager{% endblock %}
+{% block content %}
+<div class="page-header-premium">
+    <div class="container-lg">
+        <h1 style="font-family:var(--font-display)"><i class="bi bi-speedometer2"></i> Admin Dashboard</h1>
+        <p class="text-muted">Library overview and analytics</p>
+    </div>
+</div>
+<div class="container-lg pb-5">
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-book"></i></div><div class="stat-number" data-count="{{ total_books }}">0</div><div class="stat-label">Total Books</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div class="stat-number" data-count="{{ available_books }}">0</div><div class="stat-label">Available</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-arrow-left-right"></i></div><div class="stat-number" data-count="{{ borrowed_books }}">0</div><div class="stat-label">Borrowed</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number" data-count="{{ total_members }}">0</div><div class="stat-label">Members</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div><div class="stat-number" data-count="{{ overdue_books }}">0</div><div class="stat-label">Overdue</div></div></div>
+        <div class="col-6 col-lg-2"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-currency-dollar"></i></div><div class="stat-number">${{ total_fines }}</div><div class="stat-label">Fines</div></div></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{% url 'books:book_add' %}" class="btn-premium btn-sm"><i class="bi bi-plus"></i> Add Book</a>
+        <a href="{% url 'books:issue_book' %}" class="btn-outline-premium btn-sm"><i class="bi bi-arrow-right-circle"></i> Issue Book</a>
+        <a href="{% url 'books:overdue_books' %}" class="btn-outline-premium btn-sm"><i class="bi bi-exclamation-circle"></i> Overdue</a>
+        <a href="{% url 'books:borrow_history' %}" class="btn-outline-premium btn-sm"><i class="bi bi-clock-history"></i> History</a>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <h5 class="mb-3">Monthly Borrowing Activity</h5>
+                <canvas id="borrowChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-card">
+                <h5 class="mb-3">Category Popularity</h5>
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="mb-3"><i class="bi bi-lightning"></i> Recent Activity</h5>
+                {% for borrow in recent_borrows %}
+                <div class="activity-feed-item">
+                    <div class="activity-icon"><i class="bi bi-book"></i></div>
+                    <div><strong>{{ borrow.member.name }}</strong> borrowed <em>{{ borrow.book.title }}</em><br><small class="text-muted">{{ borrow.borrow_date }}</small></div>
+                </div>
+                {% endfor %}
+                {% for ret in recent_returns %}
+                <div class="activity-feed-item">
+                    <div class="activity-icon"><i class="bi bi-check"></i></div>
+                    <div><strong>{{ ret.member.name }}</strong> returned <em>{{ ret.book.title }}</em><br><small class="text-muted">{{ ret.return_date }}</small></div>
+                </div>
+                {% endfor %}
+                {% for member in recent_members %}
+                <div class="activity-feed-item">
+                    <div class="activity-icon"><i class="bi bi-person-plus"></i></div>
+                    <div>New member <strong>{{ member.name }}</strong> registered<br><small class="text-muted">{{ member.date_joined }}</small></div>
+                </div>
+                {% endfor %}
+                {% for book in recent_books|slice:":3" %}
+                <div class="activity-feed-item">
+                    <div class="activity-icon"><i class="bi bi-plus-circle"></i></div>
+                    <div>Book added: <strong>{{ book.title }}</strong><br><small class="text-muted">{{ book.created_at|date:"M d, Y" }}</small></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4">
+                <h5 class="mb-3 text-danger"><i class="bi bi-exclamation-circle"></i> Overdue Books</h5>
+                {% for borrow in overdue_borrows %}
+                <div class="activity-feed-item">
+                    <div class="activity-icon" style="background:#fde8e6;color:#d4756e"><i class="bi bi-alarm"></i></div>
+                    <div>
+                        <strong>{{ borrow.book.title }}</strong> — {{ borrow.member.name }}<br>
+                        <small class="text-danger">{{ borrow.days_overdue }} days overdue · Fine: ${{ borrow.calculate_fine_amount }}</small>
+                        <a href="{% url 'books:return_book' borrow.pk %}" class="btn btn-sm btn-premium mt-1">Return</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No overdue books!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const chartOpts = { responsive: true, plugins: { legend: { display: false } } };
+const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#C9A86A';
+new Chart(document.getElementById('borrowChart'), {
+    type: 'line',
+    data: {
+        labels: {{ chart_months|safe }},
+        datasets: [{ label: 'Borrows', data: {{ chart_borrows|safe }}, borderColor: primary, backgroundColor: primary + '33', fill: true, tension: 0.4 }]
+    },
+    options: chartOpts
+});
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ chart_categories|safe }},
+        datasets: [{ data: {{ chart_cat_counts|safe }}, backgroundColor: ['#C9A86A','#E8DCCB','#6B9080','#A8884A','#D4A5A5','#8E9AAF'] }]
+    },
+    options: { responsive: true }
+});
+</script>
+{% endblock %}

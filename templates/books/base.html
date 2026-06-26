@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lit Manager{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top navbar-premium">
+        <div class="container-lg">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'books:landing' %}">
+                <i class="bi bi-book-half brand-icon"></i>
+                <span class="brand-text">Lit Manager</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <form class="mx-lg-auto my-3 my-lg-0 search-autocomplete-wrap position-relative" style="max-width:420px;width:100%;" method="get" action="{% url 'books:book_search' %}">
+                    <div class="search-glass d-flex align-items-center">
+                        <input type="text" name="q" data-autocomplete="search" placeholder="Search title, author, ISBN..." value="{{ request.GET.q|default:'' }}">
+                        <button type="submit" class="btn-search-icon"><i class="bi bi-search"></i></button>
+                    </div>
+                    <div class="autocomplete-dropdown"></div>
+                </form>
+                <ul class="navbar-nav align-items-lg-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'books:book_list' %}"><i class="bi bi-grid"></i> Books</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'books:member_list' %}"><i class="bi bi-people"></i> Members</a></li>
+                    {% if user.is_authenticated and is_librarian %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'books:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                    {% if is_librarian %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Manage</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'books:book_add' %}"><i class="bi bi-plus-circle"></i> Add Book</a></li>
+                            <li><a class="dropdown-item" href="{% url 'books:issue_book' %}"><i class="bi bi-arrow-right-circle"></i> Issue Book</a></li>
+                            <li><a class="dropdown-item" href="{% url 'books:overdue_books' %}"><i class="bi bi-exclamation-triangle"></i> Overdue</a></li>
+                            {% if is_super_admin %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'books:member_add' %}"><i class="bi bi-person-plus"></i> Add Member</a></li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'books:notifications' %}">
+                            <i class="bi bi-bell"></i>
+                            {% if unread_notifications %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem">{{ unread_notifications }}</span>{% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i></a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link btn-premium btn-sm ms-lg-2" href="{% url 'login' %}">Sign In</a></li>
+                    {% endif %}
+                    <li class="nav-item ms-lg-2">
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+                            <i id="theme-icon" class="bi bi-moon-fill" style="font-size:0;position:absolute;"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show message-toast" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer-premium">
+        <div class="container-lg text-center">
+            <p class="text-muted mb-0">&copy; 2026 Lit Manager. Created with <i class="bi bi-heart-fill text-danger"></i> love.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/theme.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+<p>Manage books, members, and overdue loans from your site dashboard without using the backend admin panel.</p>
+
+{% if messages %}
+<div class="message-panel">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Catalog Books</h3>
+        <div class="number">{{ total_books }}</div>
+    </div>
+    <div class="card">
+        <h3>Registered Members</h3>
+        <div class="number">{{ total_members }}</div>
+    </div>
+    <div class="card">
+        <h3>Active Loans</h3>
+        <div class="number">{{ active_loans }}</div>
+    </div>
+    <div class="card">
+        <h3>Overdue Borrowings</h3>
+        <div class="number" style="color: #e74c3c;">{{ overdue_borrows }}</div>
+    </div>
+</div>
+
+<section class="dashboard-actions">
+    <h3>Quick actions</h3>
+    <div class="card-grid">
+        <div class="card">
+            <h4>Catalog</h4>
+            <p>Browse and manage all books in the system.</p>
+            <a class="button" href="{% url 'books:book_list' %}">View books</a>
+        </div>
+        <div class="card">
+            <h4>Members</h4>
+            <p>See registered members and their active loans.</p>
+            <a class="button" href="{% url 'books:member_list' %}">View members</a>
+        </div>
+        <div class="card">
+            <h4>Search</h4>
+            <p>Quickly search the book catalog by title or author.</p>
+            <a class="button" href="{% url 'books:book_search' %}">Search books</a>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-member-create">
+    <h3>Add a new member</h3>
+    <form method="post" class="card auth-form">
+        {% csrf_token %}
+        {{ member_form.non_field_errors }}
+        <div class="form-row">
+            {{ member_form.name.label_tag }}
+            {{ member_form.name }}
+            {{ member_form.name.errors }}
+        </div>
+        <div class="form-row">
+            {{ member_form.email.label_tag }}
+            {{ member_form.email }}
+            {{ member_form.email.errors }}
+        </div>
+        <div class="form-row">
+            {{ member_form.membership_number.label_tag }}
+            {{ member_form.membership_number }}
+            {{ member_form.membership_number.errors }}
+        </div>
+        <button type="submit">Create member</button>
+    </form>
+</section>
+
+{% if overdue_records %}
+<h3 style="margin-top: 2rem;">Recently overdue</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Due date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for borrow in overdue_records %}
+        <tr>
+            <td>{{ borrow.book.title }}</td>
+            <td>{{ borrow.member.name }}</td>
+            <td>{{ borrow.due_date }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

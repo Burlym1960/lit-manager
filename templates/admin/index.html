@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+<style>
+    #header { background: linear-gradient(135deg, #c9a961, #b8956a) !important; }
+    #branding h1, #branding h1 a:link, #branding h1 a:visited { color: #fff !important; font-weight: 700; }
+    .module h2, .module caption { background: #e8dff2 !important; color: #4a4a4a !important; }
+    div.breadcrumbs { background: #f5e6e1 !important; }
+    a:link, a:visited { color: #b8956a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-panel">
+    <h1>Library Admin Dashboard</h1>
+    <p style="color:#666;margin-bottom:1.5rem;">Manage your digital library from a beautifully styled admin panel.</p>
+    <div class="dashboard-cards">
+        <div class="dashboard-card">
+            <h2>Quick Actions</h2>
+            <ul>
+                <li><a href="{% url 'admin:books_book_add' %}">Add a new book</a></li>
+                <li><a href="{% url 'admin:books_member_add' %}">Register a member</a></li>
+                <li><a href="{% url 'admin:books_borrowrecord_add' %}">Record a loan</a></li>
+            </ul>
+        </div>
+        <div class="dashboard-card">
+            <h2>Site Links</h2>
+            <ul>
+                <li><a href="/">View public site</a></li>
+                <li><a href="/dashboard/">Staff dashboard</a></li>
+                <li><a href="/ai/">AI Assistant</a></li>
+            </ul>
+        </div>
+        <div class="dashboard-card">
+            <h2>Tips</h2>
+            <p>Use list filters and search to monitor inventory, active loans, and overdue items efficiently.</p>
+        </div>
+    </div>
+    {{ block.super }}
+</div>
+{% endblock %}

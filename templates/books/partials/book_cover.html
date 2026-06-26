@@ -1,0 +1,13 @@
+{% load book_extras %}
+<div class="book-card-image">
+    <img
+        src="{% if hero %}{{ book.get_hero_cover_url }}{% else %}{{ book.cover_display_url }}{% endif %}"
+        alt="{{ book.title }} cover"
+        loading="{% if hero %}eager{% else %}lazy{% endif %}"
+        {% if hero %}fetchpriority="high"{% endif %}
+        class="book-cover-img{% if hero %} book-cover-hero{% endif %}"
+        data-fallback="{{ book.get_genre_placeholder_url }}"
+        data-fallback-hd="{{ book.genre_placeholder_hd_url }}"
+        onerror="this.onerror=null;this.src=this.dataset.fallbackHd||this.dataset.fallback;"
+    >
+</div>

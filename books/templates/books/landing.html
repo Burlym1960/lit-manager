@@ -1,0 +1,126 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<section class="landing-hero">
+    <div class="hero-copy">
+        <span class="tile-badge">AI-powered library</span>
+        <h1>Discover books like a moodboard.</h1>
+        <p>Find fresh reading ideas, manage your catalog, and get smart recommendations from the Lit-Manager assistant.</p>
+        <div class="hero-actions">
+            <a class="button" href="{% url 'books:book_list' %}">Browse the catalog</a>
+            <a class="button subtle-button" href="{% url 'books:book_search' %}">Search books</a>
+        </div>
+        <div class="hero-search">
+            <form action="{% url 'books:book_search' %}" method="get">
+                <input type="text" name="q" placeholder="Ask AI: Recommend a book for a rainy afternoon...">
+                <button type="submit">Ask the assistant</button>
+            </form>
+        </div>
+        <div class="suggestion-row">
+            <button type="button" class="suggestion-chip" data-query="cozy mystery">Cozy mystery</button>
+            <button type="button" class="suggestion-chip" data-query="business leadership">Business leadership</button>
+            <button type="button" class="suggestion-chip" data-query="sci-fi adventure">Sci-fi adventure</button>
+            <button type="button" class="suggestion-chip" data-query="historical fiction">Historical fiction</button>
+        </div>
+    </div>
+</section>
+
+<section class="landing-stats">
+    <div class="card-grid">
+        <div class="stat-card">
+            <h3>Total books</h3>
+            <p class="number">{{ total_books }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Registered learners</h3>
+            <p class="number">{{ total_members }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Active borrows</h3>
+            <p class="number">{{ active_loans }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Curated picks</h3>
+            <p class="number">{{ top_books|length }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="landing-ai">
+    <div class="ai-panel">
+        <h3>AI Reading Assistant</h3>
+        <p>Our assistant helps you discover books by mood, genre, and learning goals. Type a theme, and we'll show you titles worth exploring.</p>
+        <form action="{% url 'books:book_search' %}" method="get">
+            <input type="text" name="q" placeholder="e.g. cozy mystery, sci-fi adventure, leadership reads">
+            <button type="submit">Show recommendations</button>
+        </form>
+    </div>
+</section>
+
+<section class="landing-searchable">
+    <div class="section-title">Trending picks and visual discovery</div>
+    <div class="card-grid">
+        {% for book in top_books %}
+        <div class="tile-card" style="background-image: url('https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80');">
+            <span class="tile-badge">{{ book.genre }}</span>
+            <h3>{{ book.title }}</h3>
+            <p>by {{ book.author }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    <a class="button" href="{% url 'books:book_search' %}">Search all books</a>
+</section>
+
+<section class="landing-faq">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <div class="landing-grid">
+        <div class="faq-item">
+            <h3>How do I borrow a book?</h3>
+            <p>Find the book in the catalog, open its detail page, and use the borrow form to assign it to a member.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can I return books in the system?</h3>
+            <p>Yes — active borrows appear on a member's page with a return button for each loan.</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I manage the catalog?</h3>
+            <p>Use the frontend search and member tools to keep your collection up to date.</p>
+        </div>
+    </div>
+</section>
+
+<section class="landing-social">
+    <h2 class="section-title">Connect with Us</h2>
+    <div class="social-links">
+        <a href="https://wa.me/254793666700" target="_blank" rel="noopener noreferrer" title="WhatsApp">
+            <span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.23 14.9c-.25-.12-1.49-.73-1.72-.81-.23-.09-.4-.13-.57.12-.16.25-.62.81-.76.98-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.48-1.39-1.73-.14-.25-.02-.38.11-.5.12-.12.27-.31.4-.47.14-.16.18-.27.28-.45.09-.18.05-.34-.02-.47-.07-.12-.57-1.37-.78-1.88-.21-.49-.43-.42-.57-.42-.14 0-.3-.01-.46-.01-.16 0-.43.06-.65.29-.22.23-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.69 2.63 4.09 3.68.57.25 1.01.4 1.35.52.57.19 1.09.16 1.5.1.46-.07 1.49-.61 1.7-1.2.2-.59.2-1.09.14-1.2-.07-.1-.26-.16-.52-.28Z"/><path d="M12 2.04C6.48 2.04 2.04 6.48 2.04 12c0 2.47.94 4.74 2.48 6.47L2 22l3.78-1.01A9.91 9.91 0 0 0 12 21.96c5.52 0 9.96-4.44 9.96-9.96S17.52 2.04 12 2.04Z"/></svg></span>
+            WhatsApp
+        </a>
+        <a href="https://instagram.com/icccythabethe" target="_blank" rel="noopener noreferrer" title="Instagram">
+            <span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5A4.25 4.25 0 0 0 20.5 16.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5Zm8.75 2.75a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg></span>
+            Instagram
+        </a>
+        <a href="https://twitter.com/icccythabethe" target="_blank" rel="noopener noreferrer" title="Twitter">
+            <span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.9c-.8.35-1.7.6-2.6.72a4.5 4.5 0 0 0 2-2.5 9.1 9.1 0 0 1-2.9 1.1 4.52 4.52 0 0 0-7.7 4.12A12.82 12.82 0 0 1 3 4.9a4.52 4.52 0 0 0 1.4 6 4.48 4.48 0 0 1-2-.55v.06a4.52 4.52 0 0 0 3.6 4.4 4.48 4.48 0 0 1-2 .08 4.52 4.52 0 0 0 4.2 3.14 9.05 9.05 0 0 1-5.6 1.95A9.3 9.3 0 0 1 2 17.5a12.8 12.8 0 0 0 6.9 2.03c8.3 0 12.8-6.9 12.8-12.87v-.58A9.2 9.2 0 0 0 22 5.9Z"/></svg></span>
+            Twitter
+        </a>
+        <a href="https://facebook.com/icccythabethe" target="_blank" rel="noopener noreferrer" title="Facebook">
+            <span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22V13.5h3.4l.5-3.4h-3.9V7.5c0-.9.2-1.5 1.5-1.5h2V3.1c-.4 0-1.7-.2-3.3-.2-3.3 0-5.5 2-5.5 5.8v2.8H6v3.4h2.7V22h3.8Z"/></svg></span>
+            Facebook
+        </a>
+    </div>
+</section>
+
+<script>
+    document.querySelectorAll('.suggestion-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            var query = this.dataset.query;
+            var searchInput = document.querySelector('.hero-search input[name="q"]');
+            if (searchInput) {
+                searchInput.value = query;
+                searchInput.form.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}

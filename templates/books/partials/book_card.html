@@ -1,0 +1,27 @@
+{% load book_extras %}
+<div class="col-md-6 col-lg-4 col-xl-3">
+    <div class="book-card book-card-pinterest">
+        {% include 'books/partials/book_cover.html' %}
+        <div class="book-card-body">
+            <h5 class="book-card-title">
+                {% if search_query %}
+                    {{ book.title|highlight:search_query }}
+                {% else %}
+                    {{ book.title }}
+                {% endif %}
+            </h5>
+            <p class="book-card-author">
+                by {% if search_query %}{{ book.author|highlight:search_query }}{% else %}{{ book.author }}{% endif %}
+            </p>
+            <span class="book-card-genre {{ book.genre|genre_badge_class }}">{{ book.get_genre_display }}</span>
+            <div class="book-card-availability">
+                {% if book.can_borrow %}
+                <span class="badge badge-success"><i class="bi bi-check-circle"></i> {{ book.available_copies }} Available</span>
+                {% else %}
+                <span class="badge badge-danger"><i class="bi bi-x-circle"></i> Not Available</span>
+                {% endif %}
+            </div>
+            <a href="{% url 'books:book_detail' book.id %}" class="btn btn-primary btn-sm w-100 mt-3">View Details</a>
+        </div>
+    </div>
+</div>

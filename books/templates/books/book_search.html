@@ -1,0 +1,69 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<section class="search-hero">
+    <div class="search-panel">
+        <h2>{{ search_title }}</h2>
+        <p>Search by title, author, genre, or reading mood. The assistant helps you browse a wide range of books from the catalog.</p>
+        <form method="GET" action="{% url 'books:book_search' %}" class="search-bar">
+            <input type="text" name="q" placeholder="Search by title, author, genre, or mood..." value="{{ search_query }}">
+            <button type="submit">Search</button>
+        </form>
+        <div class="assistant-card">
+            <h3>Reading assistant</h3>
+            <p>{% if has_query %}Looking for <strong>"{{ search_query }}"</strong>? Here are the closest matches from the library catalog.{% else %}Start with a mood or theme like <strong>cozy mystery</strong>, <strong>modern business</strong>, or <strong>young adult fantasy</strong>.{% endif %}</p>
+        </div>
+        <div class="suggestion-row">
+            <button type="button" class="suggestion-chip" data-query="adventure fiction">Adventure Fiction</button>
+            <button type="button" class="suggestion-chip" data-query="business strategy">Business Strategy</button>
+            <button type="button" class="suggestion-chip" data-query="young adult">Young Adult</button>
+            <button type="button" class="suggestion-chip" data-query="self improvement">Self Improvement</button>
+        </div>
+        {% if search_query %}
+        <p class="search-summary">Showing results for <strong>"{{ search_query }}"</strong>.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% if books %}
+<div class="result-grid">
+    {% for book in books %}
+    <article class="result-card">
+        <h3><a href="{% url 'books:book_detail' book.pk %}">{{ book.title }}</a></h3>
+        <p class="meta">{{ book.author }} · {{ book.genre }}</p>
+        <p>{{ book.isbn }} · {{ book.available_copies }} of {{ book.total_copies }} available</p>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No books matched your search query right now.</p>
+    <p>Try another keyword like <strong>"cozy mystery"</strong>, <strong>"career growth"</strong>, or <strong>"science fiction"</strong>.</p>
+</div>
+{% endif %}
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a class="button" href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="button" href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+    document.querySelectorAll('.suggestion-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            var query = this.dataset.query;
+            var searchInput = document.querySelector('.search-bar input[name="q"]');
+            if (searchInput) {
+                searchInput.value = query;
+                searchInput.form.submit();
+            }
+        });
+    });
+</script>
+{% endblock %}

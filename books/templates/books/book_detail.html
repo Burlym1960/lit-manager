@@ -1,0 +1,65 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="card-grid grid-3">
+    <div class="card">
+        <h2>{{ book.title }}</h2>
+        <p class="meta">by {{ book.author }}</p>
+        <div class="book-meta">
+            <p><strong>Genre</strong>: {{ book.genre }}</p>
+            <p><strong>ISBN</strong>: {{ book.isbn }}</p>
+            <p><strong>Copies available</strong>: {{ book.available_copies }} / {{ book.total_copies }}</p>
+        </div>
+        {% if book.can_borrow %}
+        <p><a class="button" href="{% url 'books:borrow_book' book.pk %}">Borrow this book</a></p>
+        {% else %}
+        <p class="note">No copies are available for borrowing at this time.</p>
+        {% endif %}
+    </div>
+    <div class="assistant-card">
+        <h3>Recommendation prompt</h3>
+        <p>Want similar titles? Search by the same genre or add a mood like <strong>dreamy historical</strong>, <strong>fast-paced thriller</strong>, or <strong>mindful nonfiction</strong>.</p>
+    </div>
+</div>
+
+<div class="related-books">
+    <h3>Related reads</h3>
+    {% if related_books %}
+    <div class="related-grid">
+        {% for related in related_books %}
+        <div class="related-card">
+            <h4><a href="{% url 'books:book_detail' related.pk %}">{{ related.title }}</a></h4>
+            <p>{{ related.author }}</p>
+            <p>{{ related.available_copies }} available</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="note">No related titles available yet. Try searching the catalog for a new recommendation.</p>
+    {% endif %}
+</div>
+
+<h3>Active borrowings</h3>
+{% if active_borrows %}
+<table>
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Borrowed</th>
+            <th>Due date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for borrow in active_borrows %}
+        <tr>
+            <td><a href="{% url 'books:member_detail' borrow.member.pk %}">{{ borrow.member.name }}</a></td>
+            <td>{{ borrow.borrow_date }}</td>
+            <td>{{ borrow.due_date }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No active borrows for this book right now.</p>
+{% endif %}
+{% endblock %}

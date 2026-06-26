@@ -1,0 +1,139 @@
+{% extends 'books/base.html' %}
+
+{% block title %}{{ member.name }} - Lit Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container-lg">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="member-avatar member-avatar-lg">
+                {% if member.profile_picture %}
+                    <img src="{{ member.profile_picture.url }}" alt="{{ member.name }}">
+                {% else %}
+                    <span class="avatar-placeholder">{{ member.name|slice:":1"|upper }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <h1 class="page-title mb-1">{{ member.name }}</h1>
+                <p class="page-subtitle mb-0">{{ member.membership_number }} &middot; {{ member.email }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-hand-index"></i></div>
+                <div class="stat-number" data-count="{{ active_count }}">{{ active_count }}</div>
+                <div class="stat-label">Active Borrows</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+                <div class="stat-number" data-count="{{ total_borrows }}">{{ total_borrows }}</div>
+                <div class="stat-label">Total Borrows</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="border-top-color: var(--color-danger);">
+                <div class="stat-icon" style="color: var(--color-danger);"><i class="bi bi-exclamation-circle"></i></div>
+                <div class="stat-number" style="color: var(--color-danger);" data-count="{{ overdue_count }}">{{ overdue_count }}</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-light py-3">
+            <h5 class="card-title mb-0"><i class="bi bi-book"></i> Active Borrows</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if active_borrows %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Borrowed</th>
+                            <th>Due</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for borrow in active_borrows %}
+                        <tr>
+                            <td><a href="{% url 'books:book_detail' borrow.book.id %}">{{ borrow.book.title }}</a></td>
+                            <td>{{ borrow.borrow_date|date:"M d, Y" }}</td>
+                            <td>{{ borrow.due_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if borrow.is_overdue %}
+                                <span class="badge badge-danger">Overdue</span>
+                                {% else %}
+                                <span class="badge badge-success">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_authenticated %}
+                                <a href="{% url 'books:return_book' borrow.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-arrow-return-left"></i> Return
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state py-4">
+                <p class="text-muted mb-0">No active borrows.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if completed_borrows %}
+    <div class="card">
+        <div class="card-header bg-light py-3">
+            <h5 class="card-title mb-0"><i class="bi bi-check-circle"></i> Borrow History</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Borrowed</th>
+                            <th>Returned</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for borrow in completed_borrows %}
+                        <tr>
+                            <td>{{ borrow.book.title }}</td>
+                            <td>{{ borrow.borrow_date|date:"M d, Y" }}</td>
+                            <td>{{ borrow.return_date|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.stat-number[data-count]').forEach(function(el) {
+        animateNumber(el, parseInt(el.dataset.count, 10) || 0);
+    });
+});
+</script>
+{% endblock %}

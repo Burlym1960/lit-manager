@@ -1,0 +1,212 @@
+{% extends 'books/base.html' %}
+
+{% block title %}AI Assistant - Lit Manager{% endblock %}
+
+{% block content %}
+<div class="page-header ai-header">
+    <div class="container-lg">
+        <h1 class="page-title"><i class="bi bi-stars"></i> AI Library Assistant</h1>
+        <p class="page-subtitle">Get recommendations, ask questions, and discover your next great read.</p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div class="row g-4">
+        <!-- Chatbot -->
+        <div class="col-lg-6">
+            <div class="card ai-panel h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0"><i class="bi bi-chat-dots"></i> Library Chatbot</h5>
+                </div>
+                <div class="card-body px-4 pb-4 d-flex flex-column">
+                    <div id="chat-messages" class="chat-messages flex-grow-1 mb-3">
+                        <div class="chat-bubble chat-bubble-bot">
+                            Hello! I can help with book availability, overdue items, recommendations, and author searches.
+                        </div>
+                    </div>
+                    <div class="suggestion-row mb-3">
+                        <button type="button" class="suggestion-chip chat-suggestion">What books are available?</button>
+                        <button type="button" class="suggestion-chip chat-suggestion">Which books are overdue?</button>
+                        <button type="button" class="suggestion-chip chat-suggestion">Recommend a fantasy book.</button>
+                    </div>
+                    <form id="chat-form" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" id="chat-input" class="form-control" placeholder="Ask me anything about the library..." required>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre Recommendations -->
+        <div class="col-lg-6">
+            <div class="card ai-panel h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0"><i class="bi bi-magic"></i> Book Recommendations</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <p class="text-muted">Enter your favorite genre and we'll suggest books from our catalog.</p>
+                    <form id="recommend-form" class="mb-4">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <select id="genre-select" class="form-select">
+                                {% for value, label in genres %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary">Recommend</button>
+                        </div>
+                    </form>
+                    <div id="recommend-results" class="recommend-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-light py-3">
+                    <h5 class="card-title mb-0"><i class="bi bi-file-text"></i> AI Book Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Select a book to generate a short AI-powered summary.</p>
+                    <form id="summary-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <select id="summary-book" class="form-select">
+                                {% for book in books %}
+                                <option value="{{ book.id }}">{{ book.title }} — {{ book.author }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-stars"></i> Generate Summary
+                        </button>
+                    </form>
+                    <div id="summary-result" class="mt-4 p-3 rounded ai-result-box d-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Books -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-light py-3">
+                    <h5 class="card-title mb-0"><i class="bi bi-collection"></i> Similar Books</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Find books similar to one you enjoyed.</p>
+                    <form id="similar-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <select id="similar-book" class="form-select">
+                                {% for book in books %}
+                                <option value="{{ book.id }}">{{ book.title }} — {{ book.author }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i> Find Similar
+                        </button>
+                    </form>
+                    <div id="similar-results" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function addChatBubble(text, isUser) {
+        const div = document.createElement('div');
+        div.className = 'chat-bubble ' + (isUser ? 'chat-bubble-user' : 'chat-bubble-bot');
+        div.textContent = text;
+        document.getElementById('chat-messages').appendChild(div);
+        div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const msg = input.value.trim();
+        if (!msg) return;
+        addChatBubble(msg, true);
+        input.value = '';
+        addChatBubble('Thinking...', false);
+        const bubbles = document.getElementById('chat-messages');
+        const loading = bubbles.lastChild;
+
+        const fd = new FormData();
+        fd.append('message', msg);
+        fd.append('csrfmiddlewaretoken', csrf);
+        const res = await fetch('{% url "books:ai_chat" %}', { method: 'POST', body: fd });
+        const data = await res.json();
+        loading.remove();
+        addChatBubble(data.reply || data.error, false);
+    });
+
+    document.querySelectorAll('.chat-suggestion').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.getElementById('chat-input').value = this.textContent;
+            document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        });
+    });
+
+    document.getElementById('recommend-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const container = document.getElementById('recommend-results');
+        container.innerHTML = '<div class="text-center py-3"><span class="spinner-border"></span></div>';
+        const fd = new FormData();
+        fd.append('genre', document.getElementById('genre-select').value);
+        fd.append('csrfmiddlewaretoken', csrf);
+        const res = await fetch('{% url "books:ai_recommend" %}', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.recommendations || !data.recommendations.length) {
+            container.innerHTML = '<p class="text-muted">No recommendations found.</p>';
+            return;
+        }
+        container.innerHTML = data.recommendations.map(function(b) {
+            return '<a href="' + b.url + '" class="recommend-item d-block p-3 mb-2 rounded">' +
+                '<strong>' + b.title + '</strong><br><small class="text-muted">by ' + b.author + ' · ' + b.genre + '</small></a>';
+        }).join('');
+    });
+
+    document.getElementById('summary-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const box = document.getElementById('summary-result');
+        box.classList.remove('d-none');
+        box.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Generating summary...';
+        const fd = new FormData();
+        fd.append('book_id', document.getElementById('summary-book').value);
+        fd.append('csrfmiddlewaretoken', csrf);
+        const res = await fetch('{% url "books:ai_summary" %}', { method: 'POST', body: fd });
+        const data = await res.json();
+        box.innerHTML = '<h6>' + data.book_title + '</h6><p class="mb-0">' + (data.summary || data.error) + '</p>';
+    });
+
+    document.getElementById('similar-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const container = document.getElementById('similar-results');
+        container.innerHTML = '<div class="text-center py-3"><span class="spinner-border"></span></div>';
+        const fd = new FormData();
+        fd.append('book_id', document.getElementById('similar-book').value);
+        fd.append('csrfmiddlewaretoken', csrf);
+        const res = await fetch('{% url "books:ai_similar" %}', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.suggestions || !data.suggestions.length) {
+            container.innerHTML = '<p class="text-muted">No similar books found.</p>';
+            return;
+        }
+        container.innerHTML = data.suggestions.map(function(b) {
+            return '<a href="' + b.url + '" class="recommend-item d-block p-3 mb-2 rounded">' +
+                '<strong>' + b.title + '</strong><br><small class="text-muted">by ' + b.author + '</small></a>';
+        }).join('');
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-title">{{ member.name }}</p>
+        <p>Track this member's active loans and reading history from a more polished dashboard.</p>
+    </div>
+</div>
+
+<div class="card-grid grid-3">
+    <div class="card">
+        <h3>Membership details</h3>
+        <p><strong>Membership #</strong>: {{ member.membership_number }}</p>
+        <p><strong>Email</strong>: {{ member.email }}</p>
+        <p><strong>Joined</strong>: {{ member.date_joined }}</p>
+    </div>
+    <div class="card">
+        <h3>Borrowing status</h3>
+        <p><strong>Active loans</strong>: {{ active_borrows.count }}</p>
+    </div>
+</div>
+
+<h3>Active borrows</h3>
+{% if active_borrows %}
+<table>
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Borrowed</th>
+            <th>Due date</th>
+            <th>Return</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for borrow in active_borrows %}
+        <tr>
+            <td><a href="{% url 'books:book_detail' borrow.book.pk %}">{{ borrow.book.title }}</a></td>
+            <td>{{ borrow.borrow_date }}</td>
+            <td>{{ borrow.due_date }}</td>
+            <td>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'books:return_book' borrow.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'books:member_detail' member.pk %}">
+                    <button type="submit">Return</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}?next={% url 'books:member_detail' member.pk %}">Login to return</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>This member has no currently active loans.</p>
+{% endif %}
+
+<h3>Borrow history</h3>
+{% if borrow_history %}
+<table>
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Borrowed</th>
+            <th>Due</th>
+            <th>Returned</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for borrow in borrow_history %}
+        <tr>
+            <td><a href="{% url 'books:book_detail' borrow.book.pk %}">{{ borrow.book.title }}</a></td>
+            <td>{{ borrow.borrow_date }}</td>
+            <td>{{ borrow.due_date }}</td>
+            <td>{{ borrow.return_date|default:'Not returned' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No borrow history for this member yet.</p>
+{% endif %}
+{% endblock %}

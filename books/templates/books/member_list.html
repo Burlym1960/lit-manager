@@ -1,0 +1,30 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-title">Members</p>
+        <p>Review active library users and click through to their borrowing details.</p>
+    </div>
+</div>
+
+{% if members %}
+<div class="card-grid">
+    {% for member in members %}
+    <article class="card">
+        <h3><a href="{% url 'books:member_detail' member.pk %}">{{ member.name }}</a></h3>
+        <p class="meta">{{ member.email }}</p>
+        <div class="book-meta">
+            <p>Member #: {{ member.membership_number }}</p>
+            <p>Joined: {{ member.date_joined }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No registered members yet.</p>
+    <p>Add your first member from the frontend account tools.</p>
+</div>
+{% endif %}
+{% endblock %}

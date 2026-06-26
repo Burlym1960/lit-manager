@@ -1,0 +1,25 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<h2>Borrow "{{ book.title }}"</h2>
+<div class="card">
+    <p><strong>Author</strong>: {{ book.author }}</p>
+    <p><strong>Available copies</strong>: {{ book.available_copies }} / {{ book.total_copies }}</p>
+</div>
+
+<form method="post" class="card">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-row">
+        {{ form.member.label_tag }}
+        {{ form.member }}
+        {{ form.member.errors }}
+    </div>
+    <div class="form-row">
+        {{ form.due_date.label_tag }}
+        {{ form.due_date }}
+        {{ form.due_date.errors }}
+    </div>
+    <button type="submit">Confirm borrow</button>
+</form>
+{% endblock %}

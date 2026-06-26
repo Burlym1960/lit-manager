@@ -1,0 +1,78 @@
+{% extends 'books/base.html' %}
+{% load book_extras %}
+
+{% block title %}Search Results - Lit Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container-lg">
+        <h1 class="page-title"><i class="bi bi-search"></i> Search the Library</h1>
+        <p class="page-subtitle">
+            {% if has_query %}
+                {{ total_results }} result{{ total_results|pluralize }} for "{{ search_query }}"
+            {% else %}
+                Find books by title, author, genre, or ISBN
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div class="card mb-4 search-panel-card">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label" for="search-q">Search query</label>
+                    <input type="text" id="search-q" name="q" class="form-control form-control-lg"
+                           placeholder="Try title, author, genre, or ISBN..."
+                           value="{{ search_query }}" autofocus>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+            <div class="suggestion-row mt-3">
+                <span class="text-muted me-2">Popular:</span>
+                <a href="?q=fantasy" class="suggestion-chip">Fantasy</a>
+                <a href="?q=mystery" class="suggestion-chip">Mystery</a>
+                <a href="?q=romance" class="suggestion-chip">Romance</a>
+            </div>
+        </div>
+    </div>
+
+    {% if books %}
+    <div class="row g-4 mb-4">
+        {% for book in books %}
+            {% include 'books/partials/book_card.html' with search_query=search_query %}
+        {% endfor %}
+    </div>
+    {% include 'books/partials/pagination.html' %}
+    {% elif has_query %}
+    <div class="empty-state empty-state-illustrated">
+        <div class="empty-state-icon"><i class="bi bi-journal-x"></i></div>
+        <h3 class="empty-state-title">No books found</h3>
+        <p class="empty-state-text">
+            We couldn't find anything matching "<strong>{{ search_query }}</strong>".
+            Try different keywords or browse the full catalog.
+        </p>
+        <a href="{% url 'books:book_list' %}" class="btn btn-primary"><i class="bi bi-book"></i> Browse All Books</a>
+    </div>
+    {% else %}
+    <div class="empty-state empty-state-illustrated">
+        <div class="empty-state-icon"><i class="bi bi-search-heart"></i></div>
+        <h3 class="empty-state-title">Start your search</h3>
+        <p class="empty-state-text">Enter a title, author, genre, or ISBN above to discover books in our collection.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    highlightSearchTerms('{{ search_query|escapejs }}');
+});
+</script>
+{% endblock %}

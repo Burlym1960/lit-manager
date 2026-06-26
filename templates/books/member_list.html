@@ -1,0 +1,65 @@
+{% extends 'books/base.html' %}
+
+{% block title %}Members - Lit Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container-lg">
+        <h1 class="page-title"><i class="bi bi-people"></i> Library Members</h1>
+        <p class="page-subtitle">Meet the readers who make our community special.</p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" name="q" class="form-control form-control-lg"
+                           placeholder="Search by name, email, or membership number..."
+                           value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if members %}
+    <div class="row g-4 mb-5">
+        {% for member in members %}
+        <div class="col-md-6 col-lg-4">
+            <div class="member-card card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="member-avatar mx-auto mb-3">
+                        {% if member.profile_picture %}
+                            <img src="{{ member.profile_picture.url }}" alt="{{ member.name }}">
+                        {% else %}
+                            <span class="avatar-placeholder">{{ member.name|slice:":1"|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title mb-1">{{ member.name }}</h5>
+                    <p class="text-muted small mb-2">{{ member.membership_number }}</p>
+                    <p class="text-muted small mb-3">{{ member.email }}</p>
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <span class="badge badge-info"><i class="bi bi-calendar"></i> Since {{ member.date_joined|date:"M Y" }}</span>
+                    </div>
+                    <a href="{% url 'books:member_detail' member.id %}" class="btn btn-outline-primary btn-sm w-100">View Profile</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% include 'books/partials/pagination.html' %}
+    {% else %}
+    <div class="empty-state empty-state-illustrated">
+        <div class="empty-state-icon"><i class="bi bi-person-x"></i></div>
+        <h3 class="empty-state-title">No members found</h3>
+        <p class="empty-state-text">
+            {% if search_query %}No members match "{{ search_query }}".{% else %}No active members yet.{% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'books/base.html' %}
+{% load static book_extras %}
+
+{% block title %}Lit Manager — Discover Books You'll Love{% endblock %}
+
+{% block content %}
+<section class="hero-premium">
+    <div class="hero-premium-bg"></div>
+    <div class="container-lg position-relative" style="z-index:2;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="category-pill mb-3"><i class="bi bi-stars"></i> Your curated digital library</span>
+                <h1 class="hero-title-xl">Discover Books<br>You'll <em>Love</em></h1>
+                <p class="hero-subtitle-xl">A premium reading experience — search, borrow, and explore our collection with elegance.</p>
+
+                <form method="get" action="{% url 'books:landing' %}#catalog" class="mb-4">
+                    <div class="search-glass d-flex align-items-center p-1">
+                        <i class="bi bi-search ms-3 text-muted"></i>
+                        <input type="text" name="q" class="flex-grow-1" placeholder="Search by title, author, ISBN..." value="{{ search_query }}">
+                        <button type="submit" class="btn-premium btn-sm m-1">Search</button>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="{% url 'books:book_list' %}" class="btn-premium"><i class="bi bi-grid"></i> Browse Catalog</a>
+                    {% if user.is_authenticated and is_librarian %}
+                    <a href="{% url 'books:dashboard' %}" class="btn-outline-premium">Dashboard</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn-outline-premium">Sign In</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-showcase-grid">
+                    {% for book in hero_books %}
+                    <div class="hero-book-frame" style="transform:rotate({% cycle '-3' '2' '-1' '3' %}deg)">
+                        <img src="{{ book.get_hero_cover_url }}" alt="{{ book.title }}"
+                             data-fallback="{{ book.genre_placeholder_hd_url }}"
+                             onerror="this.onerror=null;this.src=this.dataset.fallback;">
+                    </div>
+                    {% empty %}
+                    <div class="hero-book-frame" style="background:var(--accent);display:flex;align-items:center;justify-content:center;"><i class="bi bi-book" style="font-size:3rem;color:var(--primary)"></i></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics -->
+<section class="py-5">
+    <div class="container-lg">
+        <div class="row g-4">
+            <div class="col-6 col-lg"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-book"></i></div><div class="stat-number" data-count="{{ total_books }}">0</div><div class="stat-label">Total Books</div></div></div>
+            <div class="col-6 col-lg"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-check-circle"></i></div><div class="stat-number" data-count="{{ available_books }}">0</div><div class="stat-label">Available</div></div></div>
+            <div class="col-6 col-lg"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number" data-count="{{ total_members }}">0</div><div class="stat-label">Members</div></div></div>
+            <div class="col-6 col-lg"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-arrow-left-right"></i></div><div class="stat-number" data-count="{{ borrowed_books }}">0</div><div class="stat-label">Borrowed</div></div></div>
+            <div class="col-6 col-lg"><div class="stat-card-premium"><div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div><div class="stat-number" data-count="{{ overdue_books }}">0</div><div class="stat-label">Overdue</div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="py-4">
+    <div class="container-lg">
+        <h2 class="mb-4" style="font-family:var(--font-display)">Browse by Category</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'books:landing' %}#catalog" class="category-pill {% if not selected_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="?category={{ cat.slug }}#catalog" class="category-pill {% if selected_category == cat.slug %}active{% endif %}">
+                <i class="bi {{ cat.icon }}"></i> {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Trending -->
+<section class="py-5" style="background:var(--accent);">
+    <div class="container-lg">
+        <h2 class="mb-4" style="font-family:var(--font-display)">Trending Now</h2>
+        <h5 class="text-muted mb-3">Most Borrowed</h5>
+        <div class="scroll-row mb-4">
+            {% for book in most_borrowed %}
+            <a href="{% url 'books:book_detail' book.pk %}" class="trend-card text-decoration-none" style="color:inherit">
+                <img src="{{ book.cover_display_url }}" alt="{{ book.title }}" onerror="this.src='{{ book.genre_placeholder_hd_url }}'">
+                <div><strong>{{ book.title|truncatechars:30 }}</strong><br><small class="text-muted">{{ book.author }}</small><br><span class="badge bg-warning text-dark mt-1">{{ book.borrow_count }} borrows</span></div>
+            </a>
+            {% endfor %}
+        </div>
+        <h5 class="text-muted mb-3">Highest Rated</h5>
+        <div class="scroll-row mb-4">
+            {% for book in highest_rated %}
+            <a href="{% url 'books:book_detail' book.pk %}" class="trend-card text-decoration-none" style="color:inherit">
+                <img src="{{ book.cover_display_url }}" alt="{{ book.title }}" onerror="this.src='{{ book.genre_placeholder_hd_url }}'">
+                <div><strong>{{ book.title|truncatechars:30 }}</strong><br><small class="text-muted">{{ book.author }}</small><br><span class="badge bg-warning text-dark mt-1"><i class="bi bi-star-fill"></i> {{ book.average_rating }}</span></div>
+            </a>
+            {% endfor %}
+        </div>
+        <h5 class="text-muted mb-3">Recently Added</h5>
+        <div class="scroll-row">
+            {% for book in recently_added %}
+            <a href="{% url 'books:book_detail' book.pk %}" class="trend-card text-decoration-none" style="color:inherit">
+                <img src="{{ book.cover_display_url }}" alt="{{ book.title }}" onerror="this.src='{{ book.genre_placeholder_hd_url }}'">
+                <div><strong>{{ book.title|truncatechars:30 }}</strong><br><small class="text-muted">{{ book.author }}</small></div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- AI Assistant -->
+<section class="py-5">
+    <div class="container-lg">
+        <div class="ai-section">
+            <h2 style="font-family:var(--font-display)"><i class="bi bi-stars"></i> AI Reading Assistant</h2>
+            <p class="text-muted mb-4">Ask for personalized recommendations from our catalog.</p>
+            <form id="ai-topic-form" class="row g-2">
+                {% csrf_token %}
+                <div class="col-md-9">
+                    <input type="text" id="ai-topic-input" class="form-control form-control-lg" placeholder="Suggest books about entrepreneurship...">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn-premium w-100 h-100">Get Recommendations</button>
+                </div>
+            </form>
+            <div id="ai-topic-result" class="mt-4"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Catalog -->
+<section class="py-5" id="catalog">
+    <div class="container-lg">
+        <h2 class="mb-4" style="font-family:var(--font-display)">Explore the Collection</h2>
+        {% if catalog_books %}
+        <div class="row g-4">
+            {% for book in catalog_books %}
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="book-card-premium">
+                    <div class="book-cover-wrap">
+                        <img src="{{ book.cover_display_url }}" alt="{{ book.title }}" loading="lazy" onerror="this.src='{{ book.genre_placeholder_hd_url }}'">
+                    </div>
+                    <div class="book-card-body">
+                        <div class="book-card-title">{{ book.title }}</div>
+                        <div class="book-card-author">{{ book.author }}</div>
+                        <span class="category-pill btn-sm mb-2" style="font-size:0.75rem">{{ book.get_category_display_name }}</span>
+                        <a href="{% url 'books:book_detail' book.pk %}" class="btn-premium btn-sm w-100 mt-auto">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 glass-card p-5">
+            <i class="bi bi-search" style="font-size:3rem;color:var(--primary)"></i>
+            <h4 class="mt-3">No books found</h4>
+            <p class="text-muted">Try a different search or browse all categories.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('ai-topic-form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const box = document.getElementById('ai-topic-result');
+    const topic = document.getElementById('ai-topic-input').value;
+    box.innerHTML = '<div class="spinner-border text-warning"></div> Thinking...';
+    const fd = new FormData();
+    fd.append('topic', topic);
+    fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    const res = await fetch('{% url "books:ai_recommend_topic" %}', { method: 'POST', body: fd });
+    const data = await res.json();
+    let html = '<p class="mb-3">' + data.reply + '</p>';
+    if (data.recommendations) {
+        html += '<div class="row g-3">' + data.recommendations.map(function(b) {
+            return '<div class="col-md-4"><a href="' + b.url + '" class="glass-card p-3 d-block text-decoration-none" style="color:inherit"><strong>' + b.title + '</strong><br><small>' + b.author + '</small></a></div>';
+        }).join('') + '</div>';
+    }
+    box.innerHTML = html;
+});
+</script>
+{% endblock %}

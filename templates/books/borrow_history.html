@@ -1,0 +1,62 @@
+{% extends 'books/base.html' %}
+
+{% block title %}Borrow History - Lit Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container-lg">
+        <h1 class="page-title"><i class="bi bi-clock-history"></i> Borrow History</h1>
+        <p class="page-subtitle">Complete record of all library transactions.</p>
+    </div>
+</div>
+
+<div class="container-lg">
+    {% if borrows %}
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Borrowed</th>
+                            <th>Due</th>
+                            <th>Returned</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for borrow in borrows %}
+                        <tr>
+                            <td><a href="{% url 'books:book_detail' borrow.book.id %}">{{ borrow.book.title }}</a></td>
+                            <td><a href="{% url 'books:member_detail' borrow.member.id %}">{{ borrow.member.name }}</a></td>
+                            <td>{{ borrow.borrow_date|date:"M d, Y" }}</td>
+                            <td>{{ borrow.due_date|date:"M d, Y" }}</td>
+                            <td>{% if borrow.return_date %}{{ borrow.return_date|date:"M d, Y" }}{% else %}—{% endif %}</td>
+                            <td>
+                                {% if borrow.return_date %}
+                                <span class="badge badge-success">Returned</span>
+                                {% elif borrow.is_overdue %}
+                                <span class="badge badge-danger">Overdue</span>
+                                {% else %}
+                                <span class="badge badge-info">Active</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% include 'books/partials/pagination.html' %}
+    {% else %}
+    <div class="empty-state empty-state-illustrated">
+        <div class="empty-state-icon"><i class="bi bi-journal"></i></div>
+        <h3 class="empty-state-title">No borrow history yet</h3>
+        <p class="empty-state-text">Transactions will appear here once members start borrowing books.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

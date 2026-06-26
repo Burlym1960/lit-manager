@@ -1,0 +1,75 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}Books - Lit Manager{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container-lg">
+        <h1 class="page-title"><i class="bi bi-book"></i> Our Books</h1>
+        <p class="page-subtitle">Discover our collection of amazing books.</p>
+    </div>
+</div>
+
+<div class="container-lg">
+    <!-- Search and Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        class="form-control form-control-lg" 
+                        placeholder="Search by title, author, or ISBN..." 
+                        value="{{ search_query }}"
+                    >
+                </div>
+                <div class="col-md-3">
+                    <select name="genre" class="form-select form-select-lg">
+                        <option value="">All Genres</option>
+                        {% for value, label in genres %}
+                        <option value="{{ value }}" {% if value == selected_genre %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Books Grid -->
+    {% if books %}
+    <div class="row g-4 mb-5">
+        {% for book in books %}
+            {% include 'books/partials/book_card.html' with search_query=search_query %}
+        {% endfor %}
+    </div>
+    {% include 'books/partials/pagination.html' %}
+    {% else %}
+    <div class="empty-state" style="padding: 5rem 2rem;">
+        <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+        <h3 class="empty-state-title">No Books Found</h3>
+        <p class="empty-state-text">
+            {% if search_query %}
+                No books matching "{{ search_query }}" found. Try a different search.
+            {% elif selected_genre %}
+                No books in this genre. Try another genre.
+            {% else %}
+                No books available at the moment.
+            {% endif %}
+        </p>
+        <a href="{% url 'books:book_list' %}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Back to Books
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

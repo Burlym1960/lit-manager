@@ -1,0 +1,42 @@
+{% extends 'books/base.html' %}
+
+{% block content %}
+<h2>Books Catalog</h2>
+
+<form method="GET" action="{% url 'books:book_list' %}" class="search-bar">
+    <input type="text" name="q" placeholder="Search by title, author, genre, mood, or ISBN..." value="{{ request.GET.q|default:'' }}">
+    <button type="submit">Search</button>
+</form>
+
+{% if books %}
+<div class="result-grid">
+    {% for book in books %}
+    <article class="result-card">
+        <h3><a href="{% url 'books:book_detail' book.pk %}">{{ book.title }}</a></h3>
+        <p class="meta">{{ book.author }} · {{ book.genre }}</p>
+        <div class="book-meta">
+            <p>ISBN: {{ book.isbn }}</p>
+            <p>Available: {{ book.available_copies }} / {{ book.total_copies }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No books found matching that description.</p>
+    <p>Try searching by genre, author, mood, or ISBN to discover more titles.</p>
+</div>
+{% endif %}
+
+{% if is_paginated %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a class="button" href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a class="button" href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
